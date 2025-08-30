@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SalaryAdda Loan Repayment Calculator</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="min-h-screen bg-gradient-to-br from-emerald-50 to-emerald-200 flex items-center justify-center p-6">
+  <div class="max-w-4xl w-full bg-white/90 backdrop-blur-md shadow-xl rounded-2xl p-6">
+    <h1 class="text-3xl font-bold text-emerald-700 mb-6 text-center">Loan Repayment Calculator</h1>
+    <!-- Form Inputs -->
+    <div class="grid md:grid-cols-2 gap-6">
+      <div class="space-y-4">
+        <div>
+          <label for="sanctionDate" class="block text-sm font-medium text-emerald-700">Sanction Date</label>
+          <input type="date" id="sanctionDate" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="loan" class="block text-sm font-medium text-emerald-700">Loan Amount (₹)</label>
+          <input type="number" id="loan" placeholder="e.g. 100000" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="roi" class="block text-sm font-medium text-emerald-700">Interest Rate per Day (%)</label>
+          <input type="number" id="roi" step="0.01" placeholder="e.g. 1" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="tenure" class="block text-sm font-medium text-emerald-700">Tenure (days)</label>
+          <input type="number" id="tenure" placeholder="e.g. 32" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="pfPercent" class="block text-sm font-medium text-emerald-700">Processing Fee %</label>
+          <input type="number" id="pfPercent" placeholder="e.g. 10" value="10" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="gstPercent" class="block text-sm font-medium text-emerald-700">GST % on PF</label>
+          <input type="number" id="gstPercent" placeholder="e.g. 18" value="18" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+      </div>
+      <!-- Optional FOIR Section -->
+      <div class="space-y-4">
+        <div>
+          <label for="monthlyIncome" class="block text-sm font-medium text-emerald-700">Monthly Income (₹, optional)</label>
+          <input type="number" id="monthlyIncome" placeholder="e.g. 50000" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div>
+          <label for="foirPercent" class="block text-sm font-medium text-emerald-700">FOIR % (optional)</label>
+          <input type="number" id="foirPercent" placeholder="e.g. 40" class="mt-1 w-full rounded-lg border border-emerald-300 px-3 py-2 focus:outline-none focus:ring-2 focus:ring-emerald-500" />
+        </div>
+        <div class="pt-4">
+          <button id="calcBtn" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-semibold py-2 px-4 rounded-lg">Calculate</button>
+          <button id="resetBtn" class="w-full mt-2 bg-emerald-100 hover:bg-emerald-200 text-emerald-700 font-semibold py-2 px-4 rounded-lg">Reset</button>
+        </div>
+      </div>
+    </div>
+    <!-- Results Section -->
+    <div id="results" class="mt-8 grid sm:grid-cols-2 gap-4">
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">Repayment Date</p>
+        <p id="oRepayDate" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">Processing Fee (PF)</p>
+        <p id="oPF" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">GST</p>
+        <p id="oGST" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">Total Admin Fee</p>
+        <p id="oAdminTotal" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">Net Disbursal Amount</p>
+        <p id="oNetDisbursal" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">Interest Amount</p>
+        <p id="oInterest" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">Repayment Amount</p>
+        <p id="oRepayAmt" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">APR (Annual % Rate)</p>
+        <p id="oAPR" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+      <div class="p-4 border border-emerald-200 rounded-lg bg-emerald-50">
+        <p class="text-sm text-emerald-600 font-medium">FOIR Result</p>
+        <p id="oFOIRResult" class="text-lg font-semibold text-emerald-900">-</p>
+      </div>
+    </div>
+  </div>
+  <script>
+    function addDays(dateString, days) {
+      const date = new Date(dateString);
+      date.setDate(date.getDate() + Number(days));
+      return date.toISOString().split('T')[0];
+    }
+    function formatMoney(val) {
+      return new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', maximumFractionDigits: 2 }).format(val);
+    }
+    document.getElementById('calcBtn').addEventListener('click', () => {
+      const loan = parseFloat(document.getElementById('loan').value) || 0;
+      const roi = parseFloat(document.getElementById('roi').value) || 0;
+      const tenure = parseInt(document.getElementById('tenure').value) || 0;
+      const pfPercent = parseFloat(document.getElementById('pfPercent').value) || 0;
+      const gstPercent = parseFloat(document.getElementById('gstPercent').value) || 0;
+      const sanctionDate = document.getElementById('sanctionDate').value;
+      if (!loan || !roi || !tenure || !sanctionDate) {
+        alert('Please fill in Loan Amount, ROI, Tenure and Sanction Date');
+        return;
+      }
+      const pfAmt = loan * pfPercent / 100;
+      const gstAmt = pfAmt * gstPercent / 100;
+      const adminTotal = pfAmt + gstAmt;
+      const netDisbursal = loan - adminTotal;
+      const interest = loan * roi / 100 * tenure;
+      const repayAmt = loan + interest;
+      const apr = ((interest + adminTotal) / loan) * (365 / tenure) * 100;
+      const repayDate = addDays(sanctionDate, tenure);
+      document.getElementById('oRepayDate').textContent = repayDate;
+      document.getElementById('oPF').textContent = formatMoney(pfAmt);
+      document.getElementById('oGST').textContent = formatMoney(gstAmt);
+      document.getElementById('oAdminTotal').textContent = formatMoney(adminTotal);
+      document.getElementById('oNetDisbursal').textContent = formatMoney(netDisbursal);
+      document.getElementById('oInterest').textContent = formatMoney(interest);
+      document.getElementById('oRepayAmt').textContent = formatMoney(repayAmt);
+      document.getElementById('oAPR').textContent = apr.toFixed(2) + '%';
+      const monthlyIncome = parseFloat(document.getElementById('monthlyIncome').value);
+      const foirPercent = parseFloat(document.getElementById('foirPercent').value);
+      let foirResult = '-';
+      if (!isNaN(monthlyIncome) && !isNaN(foirPercent)) {
+        const months = Math.max(tenure / 30, 1);
+        const monthlyBurden = repayAmt / months;
+        const maxFoir = monthlyIncome * foirPercent / 100;
+        foirResult = monthlyBurden <= maxFoir ? 'Pass' : 'Fail';
+      }
+      document.getElementById('oFOIRResult').textContent = foirResult;
+    });
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      document.querySelectorAll('input').forEach(inp => {
+        if (inp.id === 'pfPercent') inp.value = '10';
+        else if (inp.id === 'gstPercent') inp.value = '18';
+        else inp.value = '';
+      });
+      ['oRepayDate','oPF','oGST','oAdminTotal','oNetDisbursal','oInterest','oRepayAmt','oAPR','oFOIRResult'].forEach(id => {
+        document.getElementById(id).textContent = '-';
+      });
+    });
+  </script>
+</body>
+</html>
